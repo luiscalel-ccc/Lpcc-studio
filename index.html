@@ -1,6 +1,8 @@
 
 <!DOCTYPE html>
 <html lang="es">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -48,7 +50,9 @@ header {
   min-height:calc(100vh - 65px);
 }
 
-nav {
+nav { 
+<button onclick="showPage('account',this)">👤 Mi cuenta</button>
+
   width:220px;
   padding:20px 12px;
   background:#101321;
@@ -223,6 +227,39 @@ footer {
   <button onclick="showPage('projects',this)">📁 Proyectos</button>
   <button onclick="showPage('plans',this)">♛ Suscripciones</button>
 </nav>
+<section id="account" class="page">
+  <h1>Mi cuenta LPCC STUDIO AI</h1>
+  <p class="subtitle">Tu espacio personal de creación.</p>
+
+  <div class="panel">
+    <h2>Crear cuenta o iniciar sesión</h2>
+
+    <label>Correo electrónico</label>
+    <input id="authEmail" type="email"
+      placeholder="Tu correo electrónico">
+
+    <label>Contraseña</label>
+    <input id="authPassword" type="password"
+      placeholder="Mínimo 8 caracteres">
+
+    <button class="primary" onclick="registerUser()">
+      Crear cuenta
+    </button>
+
+    <button class="primary" onclick="loginUser()">
+      Iniciar sesión
+    </button>
+
+    <button class="primary" onclick="logoutUser()">
+      Cerrar sesión
+    </button>
+
+    <div id="authStatus" class="notice">
+      Todavía no has iniciado sesión.
+    </div>
+  </div>
+</section>
+
 
 <main>
 
@@ -468,6 +505,110 @@ function prepareImage() {
     ". Falta conectar el motor de imágenes.";
 }
 </script>
+// ====================================
+// LPCC STUDIO - SUPABASE CONNECTION
+// ====================================
+
+const SUPABASE_URL = "PEGA_AQUI_TU_PROJECT_URL"
+const SUPABASE_KEY = "PEGA_AQUI_TU_PUBLISHABLE_KEY";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+// REGISTRO DE USUARIOS
+async function registerUser() {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const status = document.getElementById("authStatus");
+
+  if (!email || password.length < 8) {
+    status.textContent =
+      "Ingresa un correo válido y una contraseña de al menos 8 caracteres.";
+    return;
+  }
+
+  status.textContent = "Creando tu cuenta...";
+
+  const { data, error } = await db.auth.signUp({
+    email,
+    password
+  });
+
+  if (error) {
+    status.textContent = "Error: " + error.message;
+    return;
+  }
+
+  status.textContent = data.session
+    ? "¡Cuenta creada! Ya puedes comenzar."
+    : "Cuenta creada. Revisa tu correo para confirmar el registro.";
+}
+
+// INICIAR SESIÓN
+async function loginUser() {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const status = document.getElementById("authStatus");
+
+  status.textContent = "Verificando tus datos...";
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    status.textContent = "Error: " + error.message;
+    return;
+  }
+
+  status.textContent =
+    "¡Bienvenido a LPCC STUDIO AI! Sesión iniciada: " +
+    data.user.email;
+}
+
+// CERRAR SESIÓN
+async function logoutUser() {
+  const { error } = await db.auth.signOut();
+
+  document.getElementById("authStatus").textContent =
+    error ? "Error: " + error.message : "Sesión cerrada correctamente.";
+}
+
+// COMPROBAR SESIÓN AL ABRIR LA APLICACIÓN
+async function checkSession() {
+  const { data, error } = await db.auth.getSession();
+
+  if (error) {
+    document.getElementById("authStatus").textContent =
+      "No se pudo comprobar la sesión.";
+    return;
+  }
+
+  if (data.session) {
+    document.getElementById("authStatus").textContent =
+      "Sesión activa: " + data.session.user.email;
+  }
+}
+
+checkSession();
+
+db.auth.onAuthStateChange((event, session) => {
+  const status = document.getElementById("authStatus");
+
+  if (!status) return;
+
+  if (event === "SIGNED_IN" && session) {
+    status.textContent = "Sesión activa: " + session.user.email;
+  }
+
+  if (event === "SIGNED_OUT") {
+    status.textContent = "Sesión cerrada correctamente.";
+  }
+});
+
 
 </body>
 </html>
