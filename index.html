@@ -531,9 +531,12 @@ async function registerUser() {
   status.textContent = "Creando tu cuenta...";
 
   const { data, error } = await db.auth.signUp({
-    email,
-    password
-  });
+  email: email,
+  password: password,
+  options: {
+    emailRedirectTo: "https://luiscalel-ccc.github.io/Lpcc-studio/"
+  }
+});
 
   if (error) {
     status.textContent = "Error: " + error.message;
