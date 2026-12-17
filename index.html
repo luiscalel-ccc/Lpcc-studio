@@ -248,6 +248,33 @@ footer {
     <button class="primary" onclick="loginUser()">
       Iniciar sesión
     </button>
+<div id="userPanel" style="display:none; margin-top:20px; padding:20px; background:#151a2b; border-radius:12px; color:white;">
+  <h2>Mi espacio personal</h2>
+
+  <p>Bienvenido a LPCC STUDIO AI</p>
+
+  <p>Correo de usuario:</p>
+  <strong id="userEmail"></strong>
+
+  <hr style="margin:15px 0;">
+
+  <button onclick="showPage('projects')">
+    Mis proyectos
+  </button>
+
+  <button onclick="showPage('video')">
+    Crear videos
+  </button>
+
+  <button onclick="showPage('image')">
+    Crear imágenes
+  </button>
+
+  <button onclick="logoutUser()">
+    Cerrar sesión
+  </button>
+</div>
+
 
     <button class="primary" onclick="logoutUser()">
       Cerrar sesión
@@ -549,6 +576,7 @@ async function registerUser() {
 }
 
 // INICIAR SESIÓN
+
 async function loginUser() {
   const email = document.getElementById("authEmail").value.trim();
   const password = document.getElementById("authPassword").value;
@@ -566,10 +594,16 @@ async function loginUser() {
     return;
   }
 
-  status.textContent =
-    "¡Bienvenido a LPCC STUDIO AI! Sesión iniciada: " +
-    data.user.email;
+  status.textContent = "¡Bienvenido a LPCC STUDIO AI!";
+
+  const user = data.user;
+
+  document.getElementById("userPanel").style.display = "block";
+  document.getElementById("userEmail").textContent = user.email;
+
+  showPage("account");
 }
+
 
 // CERRAR SESIÓN
 async function logoutUser() {
